@@ -1,40 +1,70 @@
 require("dotenv").config();
-const { Bot } = require("grammy");
+
+const { Bot, session } = require("grammy");
+
+const isAdmin = require("./middlewares/isAdmin");
 const errorLogger = require("./logger/errorLogger");
+const updateFlow = require("./middlewares/updateFlow");
 const TypeKeyboard = require("./middlewares/typeKeyboard");
 const handleSearch = require("./middlewares/searchHandler");
 
 const bot = new Bot(process.env.BOT_TOKEN);
 
-bot.command("start", (ctx) => {
-	ctx.reply("🏢 Tashkilot nomini yuboring");
+bot.use(session({
+	initial: () => ({
+		step: null,
+		update: {}
+	})
+}));
+
+bot.command("start", (ctx) =>
+	ctx.reply("🏢 Tashkilot nomini yuboring")
+);
+
+bot.command("help", (ctx) =>
+	ctx.reply("Yordam uchun 999117665 raqamiga murojaat qiling")
+);
+
+bot.command("cancel", (ctx)=>{
+	ctx.session.step = null;
+	ctx.session.update = {};
+	ctx.reply("❌ Bekor qilindi");
 });
 
-bot.command("help", (ctx) => {
-	ctx.reply("Yordam uchun 999117665 raqamiga murojaat qiling");
+bot.command("update", (ctx)=>{
+
+	if (!isAdmin(ctx))
+		return ctx.reply("⛔ Ruxsat yo‘q");
+
+	ctx.session.step = "findOrg";
+	ctx.reply("🔎 Ma'lumutlarni o'zgartirish\nNomini yozing:");
 });
 
-bot.on("message:text", (ctx) => {
+bot.on("message:text", async (ctx) => {
 	const text = ctx.message.text.trim();
 
-	if (/^\d+$/.test(text)) {
-		return ctx.reply(`📌 ${text} raqamli muassasa turini tanlang:`, {
-			reply_markup: TypeKeyboard(text),
-		});
+	if (ctx.session.step) {
+		return updateFlow(ctx, text); 
 	}
+
+	if (/^\d+$/.test(text)) {
+		return ctx.reply(
+			`📌 ${text} raqamli muassasa turini tanlang:`,
+			{ reply_markup: TypeKeyboard(text) }
+		);
+	}
+
 	handleSearch(ctx, text);
 });
 
-bot.on("callback_query:data", (ctx) => {
+bot.on("callback_query:data", (ctx)=>{
 	const [, type, number] = ctx.callbackQuery.data.split(":");
-	const queryText = `${number} ${type}`;
-	handleSearch(ctx, queryText);
+	handleSearch(ctx, `${number} ${type}`);
 	ctx.answerCallbackQuery();
 });
 
-bot.catch((err) => {
-	const ctx = err.ctx;
-	errorLogger(err.error, ctx);
+bot.catch((err)=>{
+	errorLogger(err.error, err.ctx);
 });
 
 bot.start();
