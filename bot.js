@@ -17,13 +17,17 @@ bot.use(session({
 	})
 }));
 
-bot.command("start", (ctx) =>
+bot.command("start", (ctx) => {
+	ctx.session.step = null;
+	ctx.session.update = {};
 	ctx.reply("🏢 Tashkilot nomini yuboring")
-);
+});
 
-bot.command("help", (ctx) =>
+bot.command("help", (ctx) =>{
+	ctx.session.step = null;
+	ctx.session.update = {};
 	ctx.reply("Yordam uchun 999117665 raqamiga murojaat qiling")
-);
+});
 
 bot.command("cancel", (ctx)=>{
 	ctx.session.step = null;
