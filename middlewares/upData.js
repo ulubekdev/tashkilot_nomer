@@ -1,6 +1,6 @@
 const validatePhone = require("./validate");
 const updateFull = require("../db/updateDb");
-const searchFromDb = require("../middlewares/searchFromDb");
+const searchFromDb = require("./searchFromDb");
 
 const stepHandlers = {
     findOrg: async (ctx, val) => {
