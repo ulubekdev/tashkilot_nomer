@@ -16,6 +16,12 @@ const deleteKeyboard = require("./keyboards/deleteKeyboard");
 
 const bot = new Bot(process.env.BOT_TOKEN);
 
+// const UNICON_IDS = process.env.UNICON_IDS
+// 	.split(",")
+// 	.map(id => Number(id));
+
+// const searchHistory = new Map(); 
+
 bot.use(session({
 	initial: () => ({
 		step: null,
@@ -163,6 +169,33 @@ bot.on("message:text", async (ctx)=>{
 			{ reply_markup: TypeKeyboard(text) }
 		);
 	}
+
+	// const org = searchFromDb(text);
+
+	// if (!org)
+	// 	return ctx.reply("❌ Tashkilot topilmadi");
+
+	// // ===== 3 KUNLIK CHECK =====
+	// const userId = ctx.from.id;
+
+	// if (UNICON_IDS.includes(userId)) {
+
+	// 	const key = `${userId}_${org.id}`;
+	// 	const now = Date.now();
+	// 	const threeDays = 3 * 24 * 60 * 60 * 1000;
+
+	// 	if (searchHistory.has(key)) {
+	// 		const lastTime = searchHistory.get(key);
+
+	// 		if (now - lastTime < threeDays) {
+	// 			return ctx.reply(
+	// 				"⚠️ Siz aynan shu tashkilotni oxirgi 3 kun ichida qidirgansiz."
+	// 			);
+	// 		}
+	// 	}
+
+	// 	searchHistory.set(key, now);
+	// }
 
 	handleSearch(ctx, text);
 });
